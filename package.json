@@ -37,6 +37,11 @@
       "react-app/jest"
     ]
   },
+  "jest": {
+    "moduleNameMapper": {
+      "^react-router-dom$": "react-router"
+    }
+  },
   "browserslist": {
     "production": [
       ">0.2%",
