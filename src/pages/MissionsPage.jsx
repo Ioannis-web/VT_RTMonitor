@@ -1,5 +1,18 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
+import { useForm } from "../hooks/useForm";
+
+function makeInitialForm() {
+  return {
+    title: "",
+    mission_date: new Date().toISOString().slice(0, 10),
+    mission_type: "field_work",
+    priority: "normal",
+    assigned_vehicle_id: "",
+    assigned_drone_id: "",
+    notes: "",
+  };
+}
 
 export default function MissionsPage() {
   const [missions, setMissions] = useState([]);
@@ -8,15 +21,7 @@ export default function MissionsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  const [form, setForm] = useState({
-    title: "",
-    mission_date: new Date().toISOString().slice(0, 10),
-    mission_type: "field_work",
-    priority: "normal",
-    assigned_vehicle_id: "",
-    assigned_drone_id: "",
-    notes: "",
-  });
+  const { form, handleChange, resetForm } = useForm(makeInitialForm);
 
   useEffect(() => {
     loadData();
@@ -81,15 +86,6 @@ export default function MissionsPage() {
     setLoading(false);
   }
 
-  function handleChange(e) {
-    const { name, value } = e.target;
-
-    setForm((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  }
-
   async function handleSubmit(e) {
     e.preventDefault();
 
@@ -125,15 +121,7 @@ export default function MissionsPage() {
       console.error("Mission insert error:", error);
       alert("Σφάλμα δημιουργίας αποστολής");
     } else {
-      setForm({
-        title: "",
-        mission_date: new Date().toISOString().slice(0, 10),
-        mission_type: "field_work",
-        priority: "normal",
-        assigned_vehicle_id: "",
-        assigned_drone_id: "",
-        notes: "",
-      });
+      resetForm(makeInitialForm());
 
       await loadData();
     }

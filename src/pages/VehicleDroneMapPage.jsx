@@ -7,14 +7,11 @@ import {
     useMap,
 } from "@vis.gl/react-google-maps";
 import { supabase } from "../lib/supabaseClient";
-
-const DEFAULT_CENTER = {
-    lat: 40.6401,
-    lng: 22.9444,
-};
-
-const GOOGLE_MAP_ID = process.env.REACT_APP_GOOGLE_MAP_ID;
-const GOOGLE_MAPS_API_KEY = process.env.REACT_APP_GOOGLE_MAPS_API_KEY;
+import { DEFAULT_CENTER, GOOGLE_MAP_ID, GOOGLE_MAPS_API_KEY } from "../config/maps";
+import { filterValidPoints } from "../utils/geo";
+import { formatDateTime } from "../utils/date";
+import StatCard from "../components/StatCard";
+import MissingApiKeyNotice from "../components/MissingApiKeyNotice";
 
 export default function VehicleDroneMapPage() {
     const [assets, setAssets] = useState([]);
@@ -55,13 +52,7 @@ export default function VehicleDroneMapPage() {
             return;
         }
 
-        const validAssets = (data || []).filter(
-            (item) =>
-                item.latitude !== null &&
-                item.longitude !== null &&
-                !Number.isNaN(Number(item.latitude)) &&
-                !Number.isNaN(Number(item.longitude))
-        );
+        const validAssets = filterValidPoints(data);
 
         setAssets(validAssets);
 
@@ -160,28 +151,8 @@ export default function VehicleDroneMapPage() {
         return type || "-";
     }
 
-    function formatDate(value) {
-        if (!value) return "-";
-
-        try {
-            return new Date(value).toLocaleString("el-GR");
-        } catch {
-            return value;
-        }
-    }
-
     if (!GOOGLE_MAPS_API_KEY) {
-        return (
-            <div className="p-6">
-                <div className="bg-red-50 border border-red-200 text-red-800 rounded-xl p-4">
-                    Δεν έχει οριστεί Google Maps API key. Πρόσθεσε στο <b>.env</b>:
-                    <pre className="mt-3 bg-white p-3 rounded">
-                        REACT_APP_GOOGLE_MAPS_API_KEY=YOUR_KEY
-                    </pre>
-                    Μετά κάνε restart το React development server.
-                </div>
-            </div>
-        );
+        return <MissingApiKeyNotice />;
     }
 
     return (
@@ -326,7 +297,7 @@ export default function VehicleDroneMapPage() {
                                             </div>
 
                                             <div>
-                                                <b>Ώρα:</b> {formatDate(selectedAsset.recorded_at)}
+                                                <b>Ώρα:</b> {formatDateTime(selectedAsset.recorded_at)}
                                             </div>
 
                                             <div className="text-xs text-slate-500 pt-1">
@@ -388,7 +359,7 @@ export default function VehicleDroneMapPage() {
 
                                             <div>Πηγή: {asset.source || "-"}</div>
 
-                                            <div>Ώρα: {formatDate(asset.recorded_at)}</div>
+                                            <div>Ώρα: {formatDateTime(asset.recorded_at)}</div>
 
                                             {asset.asset_type === "drone" && (
                                                 <div>
@@ -423,11 +394,3 @@ function MapAutoFollow({ center, zoom, enabled }) {
     return null;
 }
 
-function StatCard({ label, value }) {
-    return (
-        <div className="bg-white rounded-2xl shadow p-4">
-            <div className="text-sm text-slate-500">{label}</div>
-            <div className="text-2xl font-bold text-slate-900">{value}</div>
-        </div>
-    );
-}
