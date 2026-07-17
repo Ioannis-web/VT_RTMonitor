@@ -1,27 +1,30 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
+import { useForm } from "../hooks/useForm";
+
+const INITIAL_FORM = {
+  name: "",
+  code: "",
+  drone_type: "multirotor",
+  manufacturer: "",
+  model: "",
+  serial_number: "",
+  api_provider: "manual",
+  battery_percent: "",
+  max_flight_minutes: "",
+  camera_type: "",
+  initial_latitude: "",
+  initial_longitude: "",
+  initial_altitude_m: "",
+  notes: "",
+};
 
 export default function DronesPage() {
   const [drones, setDrones] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  const [form, setForm] = useState({
-    name: "",
-    code: "",
-    drone_type: "multirotor",
-    manufacturer: "",
-    model: "",
-    serial_number: "",
-    api_provider: "manual",
-    battery_percent: "",
-    max_flight_minutes: "",
-    camera_type: "",
-    initial_latitude: "",
-    initial_longitude: "",
-    initial_altitude_m: "",
-    notes: "",
-  });
+  const { form, handleChange, resetForm } = useForm(INITIAL_FORM);
 
   useEffect(() => {
     fetchDrones();
@@ -43,15 +46,6 @@ export default function DronesPage() {
     }
 
     setLoading(false);
-  }
-
-  function handleChange(e) {
-    const { name, value } = e.target;
-
-    setForm((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
   }
 
   async function handleSubmit(e) {
@@ -121,22 +115,7 @@ export default function DronesPage() {
         }
       }
 
-      setForm({
-        name: "",
-        code: "",
-        drone_type: "multirotor",
-        manufacturer: "",
-        model: "",
-        serial_number: "",
-        api_provider: "manual",
-        battery_percent: "",
-        max_flight_minutes: "",
-        camera_type: "",
-        initial_latitude: "",
-        initial_longitude: "",
-        initial_altitude_m: "",
-        notes: "",
-      });
+      resetForm();
 
       await fetchDrones();
     }

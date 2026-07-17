@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
+import { formatDateTime } from "../utils/date";
 
 export default function MobileTrackingPage() {
   const watchIdRef = useRef(null);
@@ -657,8 +658,7 @@ export default function MobileTrackingPage() {
             </div>
 
             <div>
-              <b>Recorded at:</b>{" "}
-              {new Date(lastPosition.recorded_at).toLocaleString("el-GR")}
+              <b>Recorded at:</b> {formatDateTime(lastPosition.recorded_at)}
             </div>
           </div>
         )}

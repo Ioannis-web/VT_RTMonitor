@@ -1,23 +1,26 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
+import { useForm } from "../hooks/useForm";
+
+const INITIAL_FORM = {
+  name: "",
+  code: "",
+  plate_number: "",
+  vehicle_type: "tractor",
+  manufacturer: "",
+  model: "",
+  gps_device_id: "",
+  sim_number: "",
+  fuel_percent: "",
+  notes: "",
+};
 
 export default function VehiclesPage() {
   const [vehicles, setVehicles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  const [form, setForm] = useState({
-    name: "",
-    code: "",
-    plate_number: "",
-    vehicle_type: "tractor",
-    manufacturer: "",
-    model: "",
-    gps_device_id: "",
-    sim_number: "",
-    fuel_percent: "",
-    notes: "",
-  });
+  const { form, handleChange, resetForm } = useForm(INITIAL_FORM);
 
   useEffect(() => {
     fetchVehicles();
@@ -39,15 +42,6 @@ export default function VehiclesPage() {
     }
 
     setLoading(false);
-  }
-
-  function handleChange(e) {
-    const { name, value } = e.target;
-
-    setForm((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
   }
 
   async function handleSubmit(e) {
@@ -84,18 +78,7 @@ export default function VehiclesPage() {
       console.error("Vehicle insert error:", error);
       alert("Σφάλμα αποθήκευσης οχήματος");
     } else {
-      setForm({
-        name: "",
-        code: "",
-        plate_number: "",
-        vehicle_type: "tractor",
-        manufacturer: "",
-        model: "",
-        gps_device_id: "",
-        sim_number: "",
-        fuel_percent: "",
-        notes: "",
-      });
+      resetForm();
 
       await fetchVehicles();
     }

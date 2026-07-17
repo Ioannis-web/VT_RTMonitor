@@ -1,5 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
+import { useForm } from "../hooks/useForm";
+import { formatDateTime } from "../utils/date";
+
+const INITIAL_FORM = {
+  title: "",
+  description: "",
+  task_order: 1,
+  task_type: "general",
+  status: "pending",
+  latitude: "",
+  longitude: "",
+  estimated_minutes: "",
+};
 
 export default function MissionTasksPage() {
   const [missions, setMissions] = useState([]);
@@ -9,16 +22,7 @@ export default function MissionTasksPage() {
   const [loadingTasks, setLoadingTasks] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const [form, setForm] = useState({
-    title: "",
-    description: "",
-    task_order: 1,
-    task_type: "general",
-    status: "pending",
-    latitude: "",
-    longitude: "",
-    estimated_minutes: "",
-  });
+  const { form, setForm, handleChange } = useForm(INITIAL_FORM);
 
   const loadMissions = useCallback(async () => {
     setLoadingMissions(true);
@@ -82,7 +86,7 @@ export default function MissionTasksPage() {
     }
 
     setLoadingTasks(false);
-  }, []);
+  }, [setForm]);
 
   useEffect(() => {
     loadMissions();
@@ -95,15 +99,6 @@ export default function MissionTasksPage() {
       setTasks([]);
     }
   }, [loadTasks, selectedMissionId]);
-
-  function handleChange(e) {
-    const { name, value } = e.target;
-
-    setForm((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  }
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -140,14 +135,8 @@ export default function MissionTasksPage() {
       alert("Σφάλμα δημιουργίας βήματος αποστολής");
     } else {
       setForm({
-        title: "",
-        description: "",
+        ...INITIAL_FORM,
         task_order: tasks.length + 2,
-        task_type: "general",
-        status: "pending",
-        latitude: "",
-        longitude: "",
-        estimated_minutes: "",
       });
 
       await loadTasks(selectedMissionId);
@@ -558,7 +547,7 @@ export default function MissionTasksPage() {
 
                     <td className="p-3">
                       {task.completed_at
-                        ? new Date(task.completed_at).toLocaleString("el-GR")
+                        ? formatDateTime(task.completed_at)
                         : "-"}
                     </td>
 
