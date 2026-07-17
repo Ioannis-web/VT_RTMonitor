@@ -116,7 +116,11 @@ export default function VehicleDroneMapPage() {
                 },
                 () => fetchAssets({ showLoading: false })
             )
-            .subscribe();
+            .subscribe((status) => {
+                if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+                    console.error("Fleet map realtime subscription error:", status);
+                }
+            });
 
         return () => {
             supabase.removeChannel(channel);

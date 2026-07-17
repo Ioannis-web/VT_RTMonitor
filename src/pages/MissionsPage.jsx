@@ -100,9 +100,13 @@ export default function MissionsPage() {
 
     setSaving(true);
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const { data: userData, error: userError } = await supabase.auth.getUser();
+
+    if (userError) {
+      console.error("Get user error:", userError);
+    }
+
+    const user = userData?.user ?? null;
 
     const hasVehicle = Boolean(form.assigned_vehicle_id);
     const hasDrone = Boolean(form.assigned_drone_id);
