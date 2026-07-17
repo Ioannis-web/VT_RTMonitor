@@ -60,9 +60,13 @@ export default function VehiclesPage() {
 
     setSaving(true);
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const { data: userData, error: userError } = await supabase.auth.getUser();
+
+    if (userError) {
+      console.error("Get user error:", userError);
+    }
+
+    const user = userData?.user ?? null;
 
     const payload = {
       name: form.name.trim(),
